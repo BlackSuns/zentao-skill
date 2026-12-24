@@ -1,9 +1,11 @@
 name: Publish to npm
 
 on:
-  push:
-    tags:
-      - "v*"
+  # 默认仅手动触发，避免纯 GitHub 分发（方案 A）打 tag 时 CI 误报失败。
+  # 若将来启用 npm 发布（方案 B），配置好 npm Trusted Publishing (OIDC) 后可取消下方注释：
+  # push:
+  #   tags:
+  #     - "v*"
   workflow_dispatch:
 
 permissions:

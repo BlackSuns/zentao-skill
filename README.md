@@ -107,11 +107,11 @@ zentao whoami
 
 ```bash
 # 全局检索（默认匹配全部类型，按相关度评分排序）
-zentao search "事务-后端-值班管理优化-执行测试用例"
+zentao search "后端-导出报表-执行测试用例"
 
 # 限定对象类型（task / bug / case / story / testtask / doc / project / execution 等）
-zentao search "值班管理优化" --type task
-zentao search "生态市场" --type testtask
+zentao search "导出报表" --type task
+zentao search "用户管理" --type testtask
 zentao search "下载标准包" --type case
 
 # 控制返回上限（默认 20 条，自动翻页补齐）或指定页码
@@ -119,7 +119,7 @@ zentao search "elk" --limit 10
 zentao search "运维监控" --page 2
 
 # 输出完整 JSON 结构（方便脚本或 AI 下一步提取 ID）
-zentao search "值班管理优化" --type task --json
+zentao search "导出报表" --type task --json
 ```
 
 匹配结果会显示 `type`、`id`（业务真实 ID）、清洗高亮后的纯文本 `title`、相关度评分 `score`、添加日期和页面 URL。
@@ -179,7 +179,7 @@ zentao bug get --id 40175 --download-images
 # 在迭代里建任务（--execution 接受 ID 或页面 URL，支持自然日期与指派给自己）
 zentao task create \
   --execution https://zentao.example.com/zentao/execution-task-2049.html \
-  --name "培训-AI的梦" \
+  --name "完善接口文档" \
   --est-started today \
   --deadline today \
   --story 3816 \
@@ -199,15 +199,15 @@ zentao task get --id https://zentao.example.com/zentao/task-view-82091.html
 
 ```bash
 # 查找测试单
-zentao testtasks list --keyword 生态市场 --product 142
+zentao testtasks list --keyword 用户管理 --product 12
 
 # 测试单概况：总数、未执行、通过、失败、阻塞
 zentao testtask get --id 1521
-zentao testtask get --name "生态市场功能"
+zentao testtask get --name "用户管理功能"
 
 # 筛选用例：按执行结果（unrun / pass / fail / blocked / n/a / done / all，可逗号组合）与关键字
 zentao testtask cases --id 1521 --result unrun
-zentao testtask cases --id 1521 --keyword "Skill 下架" --result unrun,fail
+zentao testtask cases --id 1521 --keyword "删除记录" --result unrun,fail
 
 # 查看单条用例：标题、前置条件、步骤、历史执行记录
 zentao testtask case --run 43402 --history
@@ -215,7 +215,7 @@ zentao testtask case --run 43402 --history
 # 提交执行结果（fail / blocked 必须用 --real 写明实际结果）
 zentao testtask run --run 43402 --result pass
 zentao testtask run --run 43402,43403 --result pass
-zentao testtask run --run 43402 --result fail --real "点击下架后列表仍显示该 Skill"
+zentao testtask run --run 43402 --result fail --real "点击删除后列表仍显示该记录"
 ```
 
 `run` 是测试单内的执行 ID（列表中的 `run` 列），`case` 是用例 ID；`case` / `run` 子命令也可以用 `--case <用例ID> --id <测试单>` 定位。提交后会回读该执行记录，只有禅道确实记下新结果才报告成功。

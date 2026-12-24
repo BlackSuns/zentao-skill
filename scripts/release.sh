@@ -139,8 +139,23 @@ publish_npm() {
 
 # 主函数
 main() {
-  local version_type=${1:-patch}
-  
+  local version_type="patch"
+  local publish_to_npm=0
+
+  for arg in "$@"; do
+    case "$arg" in
+      --publish-npm)
+        publish_to_npm=1
+        ;;
+      --skip-publish)
+        publish_to_npm=0
+        ;;
+      patch|minor|major)
+        version_type="$arg"
+        ;;
+    esac
+  done
+
   echo -e "${GREEN}=== 开始发布流程 ===${NC}"
   
   # 检查依赖
@@ -161,28 +176,37 @@ main() {
   # 创建 GitHub release
   create_github_release $NEW_VERSION
   
-  # 发布到 npm
-  publish_npm $NEW_VERSION
+  # 发布到 npm（默认跳过，传 --publish-npm 才发布）
+  if [[ "$publish_to_npm" -eq 1 ]]; then
+    publish_npm $NEW_VERSION
+  else
+    echo -e "${YELLOW}已跳过 npm publish（如需同步发布到 npm 请加 --publish-npm）${NC}"
+  fi
   
   echo -e "${GREEN}=== 发布完成 ===${NC}"
   echo -e "${GREEN}版本: ${NEW_VERSION}${NC}"
   echo -e "${GREEN}GitHub: https://github.com/$(gh repo view --json owner,name -q '.owner.login + "/" + .name')/releases/tag/v${NEW_VERSION}${NC}"
-  echo -e "${GREEN}npm: https://www.npmjs.com/package/zentao-skill${NC}"
+  if [[ "$publish_to_npm" -eq 1 ]]; then
+    echo -e "${GREEN}npm: https://www.npmjs.com/package/zentao-skill${NC}"
+  fi
 }
 
 # 显示帮助信息
 show_help() {
-  echo "用法: ./scripts/release.sh [version_type]"
+  echo "用法: ./scripts/release.sh [version_type] [--publish-npm]"
   echo ""
   echo "version_type:"
   echo "  patch  - 补丁版本 (0.2.1 -> 0.2.2) [默认]"
   echo "  minor  - 次版本 (0.2.1 -> 0.3.0)"
   echo "  major  - 主版本 (0.2.1 -> 1.0.0)"
   echo ""
+  echo "选项:"
+  echo "  --publish-npm  同时发布到 npm（默认仅推 GitHub Release）"
+  echo "  --skip-publish 跳过 npm 发布（默认）"
+  echo ""
   echo "示例:"
   echo "  ./scripts/release.sh patch"
-  echo "  ./scripts/release.sh minor"
-  echo "  ./scripts/release.sh major"
+  echo "  ./scripts/release.sh minor --publish-npm"
 }
 
 # 处理参数

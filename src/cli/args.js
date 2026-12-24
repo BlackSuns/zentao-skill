@@ -45,7 +45,7 @@ function isFlagToken(raw) {
 
 export function splitSubcommand(argv) {
   // Goal: find the first positional argument that isn't a flag or a flag value.
-  // This allows: `zentao-mcp self-test --foo=bar`.
+  // This allows: `zentao self-test --foo=bar`.
   // It also avoids treating `--zentao-url https://...` value as a subcommand.
   for (let i = 0; i < argv.length; i += 1) {
     const raw = argv[i];

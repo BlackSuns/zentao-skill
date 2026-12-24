@@ -108,7 +108,7 @@ export async function runRelease({ argv = [], env = process.env } = {}) {
   const yes = Boolean(cliArgs.yes);
   const skipPush = Boolean(cliArgs["skip-push"]);
   const skipGithubRelease = Boolean(cliArgs["skip-github-release"]);
-  const skipPublish = Boolean(cliArgs["skip-publish"]);
+  const publishNpm = Boolean(cliArgs["publish-npm"]) && !Boolean(cliArgs["skip-publish"]);
 
   if (!new Set(["patch", "minor", "major"]).has(versionType)) {
     throw new Error(`Invalid version type: ${versionType}`);
@@ -184,7 +184,7 @@ export async function runRelease({ argv = [], env = process.env } = {}) {
     );
   }
 
-  if (!skipPublish) {
+  if (publishNpm) {
     const whoami = spawnSync("npm", ["whoami"], { cwd: repoRoot, stdio: "ignore" });
     if (whoami.status !== 0) {
       const ok = await confirm("Warning: not logged into npm. Run npm login now?", { yes });
@@ -192,6 +192,8 @@ export async function runRelease({ argv = [], env = process.env } = {}) {
       run("npm", ["login"], { cwd: repoRoot, env, dryRun });
     }
     run("npm", ["publish", "--access", "public"], { cwd: repoRoot, env, dryRun });
+  } else {
+    process.stdout.write("Skipping npm publish (pass --publish-npm to also publish to npm).\n");
   }
 
   process.stdout.write(`Release done: v${newVersion}\n`);

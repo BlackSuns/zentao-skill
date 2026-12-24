@@ -38,7 +38,7 @@ export function printRootHelp() {
   process.stdout.write(`  zentao self-test [--expected N]\n`);
   process.stdout.write(`  zentao self-update [--check] [--to VERSION] [--yes] [--json]\n`);
   process.stdout.write(`  zentao --version\n`);
-  process.stdout.write(`  zentao release [patch|minor|major] [--dry-run] [--yes]\n\n`);
+  process.stdout.write(`  zentao release [patch|minor|major] [--dry-run] [--yes] [--publish-npm]\n\n`);
   process.stdout.write(`Auth options:\n`);
   process.stdout.write(`  --zentao-url        or env ZENTAO_URL\n`);
   process.stdout.write(`  --zentao-account    or env ZENTAO_ACCOUNT\n`);
@@ -88,13 +88,14 @@ export function printSelfTestHelp() {
 export function printReleaseHelp() {
   process.stdout.write(`zentao release - create a new release\n\n`);
   process.stdout.write(`Usage:\n`);
-  process.stdout.write(`  zentao release [patch|minor|major] [--dry-run] [--yes]\n\n`);
+  process.stdout.write(`  zentao release [patch|minor|major] [--dry-run] [--yes] [--publish-npm]\n\n`);
   process.stdout.write(`Options:\n`);
   process.stdout.write(`  --dry-run            print planned commands, do not run\n`);
   process.stdout.write(`  --yes                auto-confirm prompts (dirty git, npm login)\n`);
   process.stdout.write(`  --skip-push           do not push commits/tags\n`);
   process.stdout.write(`  --skip-github-release do not create GitHub release\n`);
-  process.stdout.write(`  --skip-publish        do not npm publish\n`);
+  process.stdout.write(`  --publish-npm         also publish package to npm (opt-in)\n`);
+  process.stdout.write(`  --skip-publish        alias keeping npm publish disabled (default)\n`);
   process.stdout.write(`  --help, -h            show help\n`);
 }
 

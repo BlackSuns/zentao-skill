@@ -1,6 +1,6 @@
 {
   "name": "zentao-skill",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "ZenTao CLI for bugs, tasks, stories, todos, products, projects, tests, docs, issues, and risks",
   "keywords": [
     "zentao",
@@ -16,8 +16,7 @@
   ],
   "type": "module",
   "bin": {
-    "zentao": "src/index.js",
-    "zentao-mcp": "src/index.js"
+    "zentao": "src/index.js"
   },
   "files": [
     "src",

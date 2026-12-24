@@ -39,8 +39,8 @@ Use this skill when the user asks anything about 禅道 / ZenTao, including:
 Typical user asks include:
 
 - “帮我查禅道 bug / task / story / todo”
-- “搜索‘事务-后端-值班管理优化-执行测试用例’”
-- “搜一下禅道里关于‘值班管理’的任务”
+- “搜索‘后端-导出报表-执行测试用例’”
+- “搜一下禅道里关于‘导出报表’的任务”
 - “看下这个 bug 的截图 / 下载 bug 图片”
 - “统计一下 bug 解决率” / “看看各产品的 bug 解决情况”
 - “看一下产品、项目、执行、版本、计划、构建”
@@ -103,7 +103,7 @@ Use the singular command for one record or a state-changing action, and the plur
 zentao login
 zentao whoami
 zentao self-test
-zentao search "事务-后端-值班管理优化-执行测试用例" [--type task]
+zentao search "后端-导出报表-执行测试用例" [--type task]
 zentao products list
 zentao programs list
 zentao projects list
@@ -143,11 +143,11 @@ zentao risks list|get ...
 
 ```bash
 # 全局全文检索（默认匹配全部类型，按相关度评分排序）
-zentao search "事务-后端-值班管理优化-执行测试用例"
+zentao search "后端-导出报表-执行测试用例"
 
 # 限定对象类型过滤（task, bug, case, story, testtask, doc, project, execution, build, release, product, plan）
-zentao search "值班管理优化" --type task
-zentao search "生态市场" --type testtask
+zentao search "导出报表" --type task
+zentao search "用户管理" --type testtask
 zentao search "下载标准包" --type case
 
 # 指定返回数量上限（默认 20 条，自动翻页补齐）或指定页码
@@ -155,7 +155,7 @@ zentao search "elk" --limit 10
 zentao search "运维监控" --page 2
 
 # 结构化 JSON 输出
-zentao search "值班管理优化" --type task --json
+zentao search "导出报表" --type task --json
 ```
 
 - **核心前提**：没有明确指派时优先使用搜索过滤噪音。当用户只提供了关键词、模块名或需求标题时，先搜索获取目标 `objectID` 和 `objectType`，再调用具体命令操作。
@@ -225,7 +225,7 @@ zentao bugs stats --product-ids 1,2 --group-by product --json
 ```bash
 zentao tasks list --execution 2049                # --execution accepts ID or URL (execution-task-2049.html)
 zentao task get --id 82091                        # --id accepts ID or URL (task-view-82091.html)
-zentao task create --execution 2049 --name "培训-AI的梦" \
+zentao task create --execution 2049 --name "完善接口文档" \
   [--est-started today|YYYY-MM-DD] [--deadline today|YYYY-MM-DD] \
   [--story 3816] [--assigned-to me|account] \
   [--pri 3] [--estimate 2] [--type devel] [--desc "..."]
@@ -283,7 +283,7 @@ zentao releases get --id 1
 ```bash
 zentao testcases list --product 3
 zentao testcases get --id 1
-zentao testtasks list --keyword "生态市场" [--product 142] [--status doing] [--owner account]
+zentao testtasks list --keyword "用户管理" [--product 12] [--status doing] [--owner account]
 zentao testtasks get --id 1
 zentao testsuites list --product 3
 zentao testsuites get --id 1
@@ -295,14 +295,14 @@ Select a test task by id, by its ZenTao page URL, or by name. A name that matche
 
 ```bash
 zentao testtask get --id 1521                     # summary: total / unrun / pass / fail / blocked
-zentao testtask get --name "生态市场功能"
+zentao testtask get --name "用户管理功能"
 zentao testtask cases --id 1521 --result unrun    # cases still to execute (all pages are fetched)
-zentao testtask cases --id 1521 --keyword "Skill 下架" --result unrun,fail
+zentao testtask cases --id 1521 --keyword "删除记录" --result unrun,fail
 zentao testtask cases --id 1521 --pri 1,2 --json
 zentao testtask case --run 43402 [--history]      # one case: title, precondition, steps, past results
 zentao testtask run --run 43402 --result pass
 zentao testtask run --run 43402,43403 --result pass
-zentao testtask run --run 43402 --result fail --real "点击下架后列表仍显示该 Skill"
+zentao testtask run --run 43402 --result fail --real "点击删除后列表仍显示该记录"
 zentao testtask run --case 61604 --id 1521 --result blocked --real "依赖的审批接口 500"
 ```
 
