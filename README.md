@@ -17,13 +17,14 @@ npx skills add BlackSuns/zentao-skill -y -g
 本地全局安装 CLI 命令：
 
 ```bash
-npm i -g @leeguoo/zentao-mcp
+npm i -g github:BlackSuns/zentao-skill
 ```
 
-或使用当前仓库源码链接：
+或从源码目录链接（本地开发）：
 
 ```bash
-cd D:\Projects\zentao-skill
+git clone https://github.com/BlackSuns/zentao-skill.git
+cd zentao-skill
 npm link
 ```
 
@@ -37,15 +38,23 @@ node src/index.js --help
 
 ## 升级
 
+本项目通过 GitHub 仓库分发（未发布到 npm），升级 CLI 直接重装即可：
+
 ```bash
-zentao self-update --check   # 只看当前版本和最新版本，不改任何东西
-zentao self-update           # 确认后用原来安装它的 npm / pnpm 升级（脚本里加 --yes）
-zentao self-update --to 0.7.0 --yes   # 装指定版本
+npm i -g github:BlackSuns/zentao-skill
 ```
 
-- 只读取 npm registry 的公开版本信息，再调用当初安装它的包管理器（`npm i -g` 或 `pnpm add -g`）。npx 运行、git 源码目录或识别不出来的安装方式不会被改动，只给出手动升级命令。
-- 不登录禅道，不改 `~/.config/zentao/config.toml`，不发版。升级后会核对版本并离线跑一次 `--help`，失败就装回原来的版本。
-- `--json` 输出 `current` / `target` / `result` 等字段，方便脚本和 AI 助手读取。
+如果是本地 clone + `npm link` 安装，在仓库目录下执行：
+
+```bash
+git pull
+```
+
+也可以运行 `zentao self-update --check` 查看当前版本和对应的升级命令：
+
+- 默认不再查询上游 `@leeguoo/zentao-mcp` 的 npm registry，只给出本仓库的 GitHub / `git pull` 升级命令。
+- 如你自建了私有 npm registry，可通过 `ZENTAO_UPDATE_REGISTRY` 指定后使用 `zentao self-update`。
+- 不登录禅道，不改 `~/.config/zentao/config.toml`，不发版。
 - skill 文件要单独更新：重新执行 `npx skills add BlackSuns/zentao-skill -y -g`（会覆盖你对 SKILL.md 的本地修改）。
 - `zentao release` 是维护者发版用的，不是升级命令。
 
@@ -337,7 +346,7 @@ npx skills add BlackSuns/zentao-skill -y -g
 **2. 安装 CLI**
 
 ```bash
-npm i -g @leeguoo/zentao-mcp
+npm i -g github:BlackSuns/zentao-skill
 ```
 
 **3. 验证安装**

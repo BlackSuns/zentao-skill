@@ -11,7 +11,8 @@ import { printSelfUpdateHelp } from "../cli/help.js";
 // 只读 npm registry 的公开元数据、只调用装它的那个包管理器，
 // 不登录禅道、不碰 ~/.config/zentao、不发版。
 
-export const PACKAGE_NAME = "@leeguoo/zentao-mcp";
+export const PACKAGE_NAME = "zentao-skill";
+export const GITHUB_INSTALL_SPEC = "github:BlackSuns/zentao-skill";
 const DEFAULT_REGISTRY = "https://registry.npmjs.org";
 const SKILL_UPDATE_COMMAND = "npx skills add BlackSuns/zentao-skill -y -g";
 const VERSION_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -94,6 +95,31 @@ export function installCommandFor(source, version) {
   if (source === "npm") return { cmd: "npm", args: ["install", "-g", spec] };
   if (source === "pnpm") return { cmd: "pnpm", args: ["add", "-g", spec] };
   return null;
+}
+
+export function githubUpdateGuidance(source) {
+  switch (source) {
+    case "source":
+      return {
+        command: "git pull",
+        message: "This build is distributed via GitHub (not npm). Running from a git checkout: update it with `git pull` in that checkout.",
+      };
+    case "pnpm":
+      return {
+        command: `pnpm add -g ${GITHUB_INSTALL_SPEC}`,
+        message: `This build is distributed via GitHub (not npm). Do not install upstream @leeguoo/zentao-mcp. Update it with \`pnpm add -g ${GITHUB_INSTALL_SPEC}\`.`,
+      };
+    case "npx":
+      return {
+        command: `npm i -g ${GITHUB_INSTALL_SPEC}`,
+        message: `Running via npx: nothing to update in place. Install this fork from GitHub with \`npm i -g ${GITHUB_INSTALL_SPEC}\`.`,
+      };
+    default:
+      return {
+        command: `npm i -g ${GITHUB_INSTALL_SPEC}`,
+        message: `This build is distributed via GitHub (not npm). Do not install upstream @leeguoo/zentao-mcp. Update it with \`npm i -g ${GITHUB_INSTALL_SPEC}\`.`,
+      };
+  }
 }
 
 export function manualGuidance(source, version) {
@@ -223,8 +249,7 @@ function emit(result, json) {
   lines.push(
     "",
     `Config and credentials (~/.config/zentao/config.toml) are not touched.`,
-    `The agent skill is not updated by this command; refresh it with \`${SKILL_UPDATE_COMMAND}\` (this overwrites local edits to that skill's SKILL.md).`,
-    `Note: this package is in maintenance mode. The officially maintained alternative is zentao-cli (https://github.com/easysoft/zentao-cli); self-update never switches to it.`
+    `The agent skill is not updated by this command; refresh it with \`${SKILL_UPDATE_COMMAND}\` (this overwrites local edits to that skill's SKILL.md).`
   );
   process.stdout.write(`${lines.join("\n")}\n`);
 }
@@ -244,7 +269,6 @@ export async function runSelfUpdate({ argv = [], env = process.env } = {}) {
 
   const pkgRoot = packageRoot();
   const current = readInstalledVersion(pkgRoot);
-  const target = await fetchRegistryVersion(env, pinned || "latest");
 
   const hasGit = fs.existsSync(path.join(pkgRoot, ".git"));
   let source = env.ZENTAO_UPDATE_SOURCE ? String(env.ZENTAO_UPDATE_SOURCE) : null;
@@ -268,6 +292,29 @@ export async function runSelfUpdate({ argv = [], env = process.env } = {}) {
       }
     }
   }
+
+  // 本 fork 通过 GitHub 分发，未发布到 npmjs.org；
+  // 未显式指定 ZENTAO_UPDATE_REGISTRY 时不去查询上游包，直接给出 GitHub / git pull 升级指引。
+  if (!env.ZENTAO_UPDATE_REGISTRY) {
+    const guidance = githubUpdateGuidance(source);
+    const result = {
+      package: PACKAGE_NAME,
+      current,
+      target: null,
+      pinned: Boolean(pinned),
+      source,
+      command: guidance.command,
+      configPreserved: true,
+      skillUpdated: false,
+      skillUpdateCommand: SKILL_UPDATE_COMMAND,
+      result: "manual",
+      message: guidance.message,
+    };
+    emit(result, json);
+    return;
+  }
+
+  const target = await fetchRegistryVersion(env, pinned || "latest");
 
   const install = installCommandFor(source, target);
   const result = {

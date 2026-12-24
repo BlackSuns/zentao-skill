@@ -1,5 +1,5 @@
 {
-  "name": "@leeguoo/zentao-mcp",
+  "name": "zentao-skill",
   "version": "0.10.0",
   "description": "ZenTao CLI for bugs, tasks, stories, todos, products, projects, tests, docs, issues, and risks",
   "keywords": [

@@ -2,7 +2,7 @@
 name: zentao
 description: ZenTao (禅道) 企业私有化部署专属 CLI 与多模态自动化工具。用于查询和操作禅道 Bug、下载并视觉分析 Bug 截图/附件、任务(Task)、需求(Story)、待办(Todo)、产品(Product)、项目(Project)、执行(Execution)、构建(Build)、测试用例(Test Case)、文档库等所有资源，支持 Bug 解决率与解决数量统计。本地已配置好内网免密鉴权与经典 API 兼容层。当用户提及任何禅道操作时，必须强制且唯一使用此 skill 的 zentao 命令行工具，严禁编写临时 Python/curl 脚本或爬虫绕过。
 homepage: https://github.com/BlackSuns/zentao-skill
-metadata: {"openclaw":{"emoji":"🐞","install":[{"id":"node","kind":"node","package":"@leeguoo/zentao-mcp","bins":["zentao"],"label":"Install zentao CLI (node)"}]}}
+metadata: {"openclaw":{"emoji":"🐞","install":[{"id":"node","kind":"node","package":"github:BlackSuns/zentao-skill","bins":["zentao"],"label":"Install zentao CLI (node)"}]}}
 ---
 
 # zentao (ZenTao CLI - 企业私有化适配与多模态增强版)
@@ -55,28 +55,28 @@ Typical user asks include:
 
 ```bash
 npx skills add BlackSuns/zentao-skill -y -g
-npm i -g @leeguoo/zentao-mcp
+npm i -g github:BlackSuns/zentao-skill
 ```
 
 Fallbacks:
 
 ```bash
-pnpm i -g @leeguoo/zentao-mcp
-npx -y @leeguoo/zentao-mcp --help
+pnpm add -g github:BlackSuns/zentao-skill
+# Or from a local clone:
+git clone https://github.com/BlackSuns/zentao-skill.git && cd zentao-skill && npm link
 ```
 
-`skills add` installs the skill definition; the CLI still needs to be available as `zentao` in PATH for normal usage.
+`skills add` installs the skill definition; the CLI still needs to be available as `zentao` in PATH for normal usage. Do **not** install `@leeguoo/zentao-mcp` from npm — that upstream package is outdated and lacks the custom commands documented here.
 
 ## Updating
 
 ```bash
-zentao self-update --check --json   # current/target versions, changes nothing
-zentao self-update --yes --json     # update via the npm/pnpm that installed it
-zentao self-update --to 0.7.0 --yes # pin a version
-npx skills add BlackSuns/zentao-skill -y -g   # refresh this skill (overwrites local SKILL.md edits)
+npm i -g github:BlackSuns/zentao-skill         # update CLI from GitHub
+zentao self-update --check --json              # show current version and update instructions
+npx skills add BlackSuns/zentao-skill -y -g    # refresh this skill (overwrites local SKILL.md edits)
 ```
 
-`self-update` never logs in, never touches `~/.config/zentao`, and never publishes anything. For npx, git checkouts, or installs it cannot identify it only prints manual instructions. Do not use `zentao release` to update: that is the maintainer publish command. Never switch the user to the official zentao-cli without asking.
+`self-update` never logs in, never touches `~/.config/zentao`, and never publishes anything. By default it does not query the upstream `@leeguoo/zentao-mcp` npm package and instead prints the GitHub reinstall (or `git pull`) command. Do not use `zentao release` to update: that is the maintainer publish command. Never switch the user to the official zentao-cli without asking.
 
 ## Login
 

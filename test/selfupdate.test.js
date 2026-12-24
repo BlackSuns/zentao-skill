@@ -27,23 +27,23 @@ test("detectInstallSource only auto-updates confirmed global installs", () => {
   const pnpmGlobalRoot = "/home/u/.local/share/pnpm/global/5/node_modules";
   const base = { npmGlobalRoot, pnpmGlobalRoot };
   assert.equal(
-    detectInstallSource({ ...base, pkgRoot: "/usr/local/lib/node_modules/@leeguoo/zentao-mcp" }),
+    detectInstallSource({ ...base, pkgRoot: "/usr/local/lib/node_modules/zentao-skill" }),
     "npm"
   );
   assert.equal(
     detectInstallSource({
       ...base,
-      pkgRoot: "/home/u/.local/share/pnpm/global/5/.pnpm/@leeguoo+zentao-mcp@0.7.0/node_modules/@leeguoo/zentao-mcp",
+      pkgRoot: "/home/u/.local/share/pnpm/global/5/.pnpm/zentao-skill@0.7.0/node_modules/zentao-skill",
     }),
     "pnpm"
   );
   assert.equal(
-    detectInstallSource({ ...base, pkgRoot: "/home/u/.npm/_npx/abc/node_modules/@leeguoo/zentao-mcp" }),
+    detectInstallSource({ ...base, pkgRoot: "/home/u/.npm/_npx/abc/node_modules/zentao-skill" }),
     "npx"
   );
   assert.equal(detectInstallSource({ ...base, pkgRoot: "/home/u/src/zentao-mcp", hasGit: true }), "source");
   assert.equal(
-    detectInstallSource({ ...base, pkgRoot: "/home/u/project/node_modules/@leeguoo/zentao-mcp" }),
+    detectInstallSource({ ...base, pkgRoot: "/home/u/project/node_modules/zentao-skill" }),
     "unknown"
   );
 });
@@ -52,14 +52,14 @@ test("detectInstallSource tolerates npm's *** redaction in the global root", () 
   assert.equal(
     detectInstallSource({
       npmGlobalRoot: "/tmp/***/prefix/lib/node_modules",
-      pkgRoot: "/tmp/0f1e2d3c-aaaa-bbbb-cccc-123456789abc/prefix/lib/node_modules/@leeguoo/zentao-mcp",
+      pkgRoot: "/tmp/0f1e2d3c-aaaa-bbbb-cccc-123456789abc/prefix/lib/node_modules/zentao-skill",
     }),
     "npm"
   );
   assert.equal(
     detectInstallSource({
       npmGlobalRoot: "/tmp/***/prefix/lib/node_modules",
-      pkgRoot: "/tmp/x/other/lib/node_modules/@leeguoo/zentao-mcp",
+      pkgRoot: "/tmp/x/other/lib/node_modules/zentao-skill",
     }),
     "unknown"
   );
@@ -68,11 +68,11 @@ test("detectInstallSource tolerates npm's *** redaction in the global root", () 
 test("installCommandFor never targets unknown installs", () => {
   assert.deepEqual(installCommandFor("npm", "0.8.0"), {
     cmd: "npm",
-    args: ["install", "-g", "@leeguoo/zentao-mcp@0.8.0"],
+    args: ["install", "-g", "zentao-skill@0.8.0"],
   });
   assert.deepEqual(installCommandFor("pnpm", "0.8.0"), {
     cmd: "pnpm",
-    args: ["add", "-g", "@leeguoo/zentao-mcp@0.8.0"],
+    args: ["add", "-g", "zentao-skill@0.8.0"],
   });
   assert.equal(installCommandFor("npx", "0.8.0"), null);
   assert.equal(installCommandFor("unknown", "0.8.0"), null);
@@ -121,7 +121,7 @@ test("self-update --check --json reports versions without installing", async () 
     const out = JSON.parse(res.stdout);
     assert.equal(out.target, "99.0.0");
     assert.equal(out.result, "update-available");
-    assert.equal(out.command, "npm install -g @leeguoo/zentao-mcp@99.0.0");
+    assert.equal(out.command, "npm install -g zentao-skill@99.0.0");
     assert.equal(out.configPreserved, true);
   });
 });
@@ -159,6 +159,29 @@ test("self-update gives manual guidance for unknown installs", async () => {
     assert.equal(out.result, "manual");
     assert.equal(out.command, null);
   });
+});
+
+test("self-update defaults to GitHub guidance without querying upstream npm", async () => {
+  const res = await runCli(["self-update", "--check", "--json"], {
+    ZENTAO_UPDATE_SOURCE: "npm",
+  });
+  assert.equal(res.code, 0, res.stderr);
+  const out = JSON.parse(res.stdout);
+  assert.equal(out.package, "zentao-skill");
+  assert.equal(out.result, "manual");
+  assert.equal(out.target, null);
+  assert.equal(out.command, "npm i -g github:BlackSuns/zentao-skill");
+  assert.match(out.message, /GitHub/);
+});
+
+test("self-update suggests git pull for source checkouts", async () => {
+  const res = await runCli(["self-update", "--check", "--json"], {
+    ZENTAO_UPDATE_SOURCE: "source",
+  });
+  assert.equal(res.code, 0, res.stderr);
+  const out = JSON.parse(res.stdout);
+  assert.equal(out.result, "manual");
+  assert.equal(out.command, "git pull");
 });
 
 test("--version prints the package version", async () => {

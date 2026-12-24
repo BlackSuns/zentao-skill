@@ -110,9 +110,10 @@ export function printSelfUpdateHelp() {
   process.stdout.write(`  --yes                skip the confirmation prompt (required without a TTY)\n`);
   process.stdout.write(`  --json               machine-readable result\n`);
   process.stdout.write(`  --help, -h           show help\n\n`);
-  process.stdout.write(`Only reads public npm registry metadata and runs the package manager that\n`);
-  process.stdout.write(`installed this copy (npm -g or pnpm -g). It never logs in to ZenTao, never\n`);
-  process.stdout.write(`touches ~/.config/zentao, and never publishes anything. npx, git checkouts and\n`);
-  process.stdout.write(`unknown installs get manual instructions instead. The agent skill is updated\n`);
-  process.stdout.write(`separately: npx skills add BlackSuns/zentao-skill -y -g\n`);
+  process.stdout.write(`This build is distributed via GitHub (github:BlackSuns/zentao-skill), not npm.\n`);
+  process.stdout.write(`By default self-update prints the GitHub reinstall or git pull command instead\n`);
+  process.stdout.write(`of querying upstream @leeguoo/zentao-mcp. Set ZENTAO_UPDATE_REGISTRY to check a\n`);
+  process.stdout.write(`private npm registry. It never logs in to ZenTao, never touches ~/.config/zentao,\n`);
+  process.stdout.write(`and never publishes anything. The agent skill is updated separately:\n`);
+  process.stdout.write(`npx skills add BlackSuns/zentao-skill -y -g\n`);
 }
