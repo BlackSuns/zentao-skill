@@ -1,6 +1,6 @@
 {
   "name": "zentao-skill",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "ZenTao CLI for bugs, tasks, stories, todos, products, projects, tests, docs, issues, and risks",
   "keywords": [
     "zentao",
