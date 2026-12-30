@@ -2,6 +2,7 @@ import process from "node:process";
 import { decodeEscapedNewlines, extractCommand, hasHelpFlag, parseCliArgs } from "../cli/args.js";
 import { createClientFromCli } from "../zentao/client.js";
 import { getBug, resolveBug, assignBug, commentBug, closeBug, activateBug, createBug } from "../zentao/bugs.js";
+import { bugToStory } from "../zentao/tostory.js";
 import { extractBugImages, downloadBugImages } from "../zentao/images.js";
 
 function printHelp() {
@@ -10,6 +11,7 @@ function printHelp() {
   process.stdout.write(`  zentao bug get --id <bugId> [--download-images] [--output-dir <path>] [--json]\n`);
   process.stdout.write(`  zentao bug images --id <bugId> [--output-dir <path>] [--json]\n`);
   process.stdout.write(`  zentao bug resolve --id <bugId> --resolution <fixed|bydesign|duplicate|postponed|notrepro|willnotfix|tostory|external> [--resolved-build trunk] [--assigned-to <account>] [--comment "..."] [--json]\n`);
+  process.stdout.write(`  zentao bug tostory --id <bugId|url> [--title "..."] [--spec "..."] [--verify "..."] [--pri N] [--estimate N] [--category feature] [--grade N] [--reviewer a[,b]] [--assigned-to account|me] [--plan N] [--module N] [--json]\n`);
   process.stdout.write(`  zentao bug assign --id <bugId> --assigned-to <account> [--comment "..."] [--json]\n`);
   process.stdout.write(`  zentao bug comment --id <bugId> --comment "..." [--json]\n`);
   process.stdout.write(`  zentao bug create --product <id> --title "..." [--severity N] [--pri N] [--type codeerror|...] [--steps "..."] [--assigned-to account] [--opened-build trunk] [--json]\n`);
@@ -81,6 +83,9 @@ export async function runBug({ argv = [], env = process.env } = {}) {
   }
   if (sub === "resolve") {
     return runBugResolve(cliArgs, argvWithoutSub, env);
+  }
+  if (sub === "tostory") {
+    return runBugToStory(cliArgs, argvWithoutSub, env);
   }
   if (sub === "assign") {
     return runBugAssign(cliArgs, argvWithoutSub, env);
@@ -254,6 +259,39 @@ async function runBugAssign(cliArgs, argv, env) {
   } else {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   }
+}
+
+async function runBugToStory(cliArgs, argv, env) {
+  const id = cliArgs.id;
+  if (!id) throw new Error("Missing --id");
+
+  const api = createClientFromCli({ argv, env });
+  const result = await bugToStory(api, {
+    id,
+    title: cliArgs.title,
+    spec: decodeEscapedNewlines(cliArgs.spec),
+    verify: decodeEscapedNewlines(cliArgs.verify),
+    pri: cliArgs.pri,
+    estimate: cliArgs.estimate,
+    category: cliArgs.category,
+    grade: cliArgs.grade,
+    reviewer: cliArgs.reviewer,
+    assignedTo: cliArgs["assigned-to"],
+    plan: cliArgs.plan,
+    module: cliArgs.module,
+  });
+
+  if (result.status !== 1) failMutation(result);
+
+  if (cliArgs.json) {
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    return;
+  }
+
+  const r = result.result;
+  process.stdout.write(`Bug #${r.bugId} converted to story #${r.storyId}: ${r.storyTitle}\n`);
+  process.stdout.write(`  Bug status: ${r.bugStatus} (resolution: ${r.resolution})\n`);
+  process.stdout.write(`  Story: ${r.storyUrl}\n`);
 }
 
 async function runBugComment(cliArgs, argv, env) {

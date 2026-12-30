@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-30
+
+### Added
+- `zentao bug tostory`: convert an active bug into a story via the classic web `story-create-...-{bugID}` flow (REST v1 has no such endpoint). Inherits bug title/steps/pri, reads the instance's form defaults (grade/reviewer/uid), supports `--title/--spec/--verify/--pri/--estimate/--category/--grade/--reviewer/--assigned-to me/--plan/--module`, accepts a bug-view URL as `--id`, and verifies success by reading back `bug.toStory` and `story.fromBug`. Refuses already-converted or non-active bugs.
+
+### Fixed
+- `zentao story get` falls back to the classic `story-view-{id}.json` when the REST story entry is broken (e.g. ZenTao 21.5 `api/v1/entries/story.php` fatal on null), so story read-back works on those instances.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added

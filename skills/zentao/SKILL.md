@@ -21,7 +21,7 @@ metadata: {"openclaw":{"emoji":"🐞","install":[{"id":"node","kind":"node","pac
 
 Use this skill when the user asks anything about 禅道 / ZenTao, including:
 
-- bugs: list, mine, stats, get, images, create, resolve, assign, comment, close, activate
+- bugs: list, mine, stats, get, images, create, resolve, tostory, assign, comment, close, activate
 - search: global full-text search across tasks, bugs, stories, test tasks, cases, docs, etc. to filter noise without explicit assignment
 - bug images: download and inspect screenshots/attachments for UI bugs
  - tasks: list, get, create, edit, start, finish, pause, close (with estStarted, deadline, story, assignedTo me, and execution URL support)
@@ -42,6 +42,7 @@ Typical user asks include:
 - “搜索‘后端-导出报表-执行测试用例’”
 - “搜一下禅道里关于‘导出报表’的任务”
 - “看下这个 bug 的截图 / 下载 bug 图片”
+- “把这个 bug 转成需求 / bug 转需求”
 - “统计一下 bug 解决率” / “看看各产品的 bug 解决情况”
 - “看一下产品、项目、执行、版本、计划、构建”
 - “查测试单、测试用例、测试套件”
@@ -112,7 +113,7 @@ zentao executions list
 zentao bugs list --product 6
 zentao bugs mine --status active --include-details
 zentao bugs stats --product-ids 1,2 --group-by product|person [--from DATE] [--to DATE]
-zentao bug get|images|create|resolve|assign|comment|close|activate ...
+zentao bug get|images|create|resolve|tostory|assign|comment|close|activate ...
 zentao tasks list --execution 25
 zentao task get|create|start|finish|pause|close ...
 zentao stories list --product 3
@@ -169,6 +170,7 @@ zentao bug get --id 1329 [--download-images]
 zentao bug images --id 1329 [--output-dir <path>]
 zentao bug create --product 6 --title "bug title" [--severity 3] [--pri 2] [--type codeerror] [--steps "..."] [--assigned-to account] [--opened-build trunk]
 zentao bug resolve --id 1329 --resolution fixed [--resolved-build trunk] [--assigned-to kelly] [--comment "..."]
+zentao bug tostory --id 1329 [--title "..."] [--spec "..."] [--verify "..."] [--pri N] [--estimate N] [--category feature] [--grade N] [--reviewer a[,b]] [--assigned-to account|me] [--plan N] [--module N] [--json]
 zentao bug assign --id 1329 --assigned-to rd-yitong [--comment "..."]
 zentao bug close --id 1329 [--comment "..."]
 zentao bug activate --id 1329 [--assigned-to account] [--comment "..."]
@@ -176,6 +178,30 @@ zentao bug comment --id 1329 --comment "已确认，等待修复"
 ```
 
 Resolution values: `fixed`, `bydesign`, `duplicate`, `postponed`, `notrepro`, `willnotfix`, `tostory`, `external`
+
+### Bug 转需求 (Bug → Story)
+
+把激活状态的 Bug 转为研发需求，等价于网页 bug-view 页的「转研发需求」按钮：
+
+```bash
+# 默认：需求标题/描述继承 bug 的 title/steps，优先级继承 bug.pri，
+# 评审人取该实例表单默认值，层级默认 SR。转换后 bug 自动关闭（resolution=tostory）。
+zentao bug tostory --id 1329
+
+# --id 也接受浏览器 URL
+zentao bug tostory --id http://.../bug-view-1329.html
+
+# 覆盖需求字段、指定评审人/指派
+zentao bug tostory --id 1329 --title "新需求标题" --spec "<p>需求描述</p>" \
+  --pri 1 --estimate 3 --reviewer kelly --assigned-to me --json
+```
+
+- 走经典 web 接口 `story-create-{product}-0-0-0-0-{bugID}.json`（REST v1 无此端点），自动保持会话。
+- 服务端创建需求后自动把 bug 置为 `resolution=tostory`、`toStory={storyID}` 并关闭；需求侧 `source=bug`、`fromBug={bugID}`。
+- **成功判据是回读**：命令回读 bug 的 `toStory` 与需求侧 `fromBug` 双向核对，信封成功但没真正转换会报「未生效」。
+- 守卫：已转换（`toStory>0`）或非激活状态的 bug 直接拒绝，不会重复转换；非激活的请先 `zentao bug activate`。
+- 注意区分：`bug resolve --resolution tostory` 只是把解决方案标记为「转为需求」，**不会创建需求**；要真正建需求并关联，用 `bug tostory`。
+- 部分实例（如 ZenTao 21.5）REST `story get` 入口自身损坏，`story get` 已自动回退经典 `story-view-{id}.json`。
 
 ### Bug 截图与多模态读图 (Bug Images)
 

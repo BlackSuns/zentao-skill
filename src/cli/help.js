@@ -9,7 +9,7 @@ export function printRootHelp() {
   process.stdout.write(`  zentao search <words> [--type all|task|bug|story|case|testtask|...] [--limit N] [--json]\n`);
   process.stdout.write(`  zentao products list [--page N] [--limit N] [--json]\n`);
   process.stdout.write(`  zentao bugs list --product <id> [--page N] [--limit N] [--json]\n`);
-  process.stdout.write(`  zentao bug get|images|resolve|assign|comment|create|close|activate ...\n`);
+  process.stdout.write(`  zentao bug get|images|resolve|tostory|assign|comment|create|close|activate ...\n`);
   process.stdout.write(
     `  zentao bugs mine [--scope ...] [--status ...] [--include-details] [--json]\n`
   );
@@ -50,7 +50,7 @@ export function printRootHelp() {
   process.stdout.write(`  search              global full-text search (filter noise without explicit assignment)\n`);
   process.stdout.write(`  products            ZenTao products\n`);
   process.stdout.write(`  bugs                ZenTao bugs\n`);
-  process.stdout.write(`  bug                 ZenTao bug (get/images/resolve/assign/comment/create/close/activate)\n`);
+  process.stdout.write(`  bug                 ZenTao bug (get/images/resolve/tostory/assign/comment/create/close/activate)\n`);
   process.stdout.write(`  task                ZenTao task (get/create/edit/start/finish/pause/close)\n`);
   process.stdout.write(`  tasks               ZenTao tasks (list)\n`);
   process.stdout.write(`  story               ZenTao story (get/create)\n`);

@@ -126,3 +126,16 @@ export function parseTaskRef(value) {
   if (query) return Number(query[1]);
   return null;
 }
+
+export function parseBugRef(value) {
+  if (value === undefined || value === null || value === true || value === "") return null;
+  const text = String(value).trim();
+  if (/^#?\d+$/.test(text)) return Number(text.replace(/^#/, ""));
+  const match = text.match(/bug-(?:view|edit|resolve|assign|close|activate|comment|tostory)-(\d+)/i);
+  if (match) return Number(match[1]);
+  const generalMatch = text.match(/bug[_-](\d+)/i);
+  if (generalMatch) return Number(generalMatch[1]);
+  const query = text.match(/[?&](?:bugID|bugId|bug)=(\d+)/i);
+  if (query) return Number(query[1]);
+  return null;
+}
